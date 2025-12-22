@@ -14,7 +14,7 @@ final class Version20251215104607 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return '';
+        return 'create book table';
     }
 
     public function up(Schema $schema): void
