@@ -15,38 +15,41 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use App\Controller\UserCreateAction;
 use App\Repository\UserRepository;
+use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ApiResource(
-    operations:[
+    operations: [
         new GetCollection(),
         new Post(
-            uriTemplate: 'users/my',
+            uriTemplate: '/users/my',
             controller: UserCreateAction::class,
-            name: 'createUser'
+            write: false,
+            name: 'createUser',
         ),
         new Get(),
         new Delete()
-
     ],
     normalizationContext: ['groups' => ['user:read']],
     denormalizationContext: ['groups' => ['user:write']],
     paginationItemsPerPage: 5
 )]
-#[UniqueEntity("email", message: "Bu email olgin ro'yxatdan o'tgan")]
+#[UniqueEntity("email", message: "Bu email oldin ro'yxatdan o'tgan")]
 #[ApiFilter(SearchFilter::class, properties: [
     'id' => 'exact',
     'email' => 'partial',
-    'phone' => 'start',
+    'phone' => 'start'
 ])]
 #[ApiFilter(OrderFilter::class, properties: ['id'])]
 #[ApiFilter(DateFilter::class, properties: ['createdAt'])]
-class User
+class User implements PasswordAuthenticatedUserInterface, UserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -54,7 +57,7 @@ class User
     #[Groups(["user:read"])]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, unique: true)]
     #[Assert\NotBlank(message: "Email bo'sh bo'lmasligi kerak")]
     #[Assert\Email]
     #[Groups(["user:read", "user:write"])]
@@ -80,11 +83,12 @@ class User
     private array $roles = ["ROLE_USER"];
 
     #[ORM\Column]
-    #[Groups(["user:read", "user:write"])]
-    private ?\DateTimeImmutable $createdAt = null;
+    #[Groups(["user:read"])]
+    private ?DateTimeImmutable $createdAt = null;
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank(message: "Parol bo'sh bo'lmasligi kerak")]
+    #[Assert\Length(min: 6)]
     #[Groups(["user:write"])]
     private ?string $password = null;
 
@@ -101,7 +105,6 @@ class User
     public function setEmail(string $email): static
     {
         $this->email = $email;
-
         return $this;
     }
 
@@ -113,7 +116,6 @@ class User
     public function setAge(?int $age): static
     {
         $this->age = $age;
-
         return $this;
     }
 
@@ -125,7 +127,6 @@ class User
     public function setGender(string $gender): static
     {
         $this->gender = $gender;
-
         return $this;
     }
 
@@ -137,7 +138,6 @@ class User
     public function setPhone(?string $phone): static
     {
         $this->phone = $phone;
-
         return $this;
     }
 
@@ -149,9 +149,9 @@ class User
     public function setRoles(array $roles): static
     {
         $this->roles = $roles;
-
         return $this;
     }
+
 
     public function getCreatedAt(): ?\DateTimeImmutable
     {
@@ -161,7 +161,6 @@ class User
     public function setCreatedAt(\DateTimeImmutable $createdAt): static
     {
         $this->createdAt = $createdAt;
-
         return $this;
     }
 
@@ -173,7 +172,17 @@ class User
     public function setPassword(string $password): static
     {
         $this->password = $password;
-
         return $this;
     }
+
+    public function getUserIdentifier(): string
+    {
+        return (string) $this->email;
+    }
+
+    public function eraseCredentials(): void
+    {
+
+    }
 }
+
