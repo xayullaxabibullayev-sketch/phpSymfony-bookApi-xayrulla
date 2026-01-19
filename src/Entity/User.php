@@ -1,5 +1,4 @@
 <?php
-
 declare(strict_types=1);
 
 namespace App\Entity;
@@ -15,7 +14,6 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use App\Controller\UserCreateAction;
 use App\Repository\UserRepository;
-use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -31,7 +29,7 @@ use Symfony\Component\Validator\Constraints as Assert;
         new Post(
             uriTemplate: '/users/my',
             controller: UserCreateAction::class,
-            write: false,
+            deserialize: false,
             name: 'createUser',
         ),
         new Get(),
@@ -84,7 +82,7 @@ class User implements PasswordAuthenticatedUserInterface, UserInterface
 
     #[ORM\Column]
     #[Groups(["user:read"])]
-    private ?DateTimeImmutable $createdAt = null;
+    private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank(message: "Parol bo'sh bo'lmasligi kerak")]
@@ -185,4 +183,3 @@ class User implements PasswordAuthenticatedUserInterface, UserInterface
 
     }
 }
-

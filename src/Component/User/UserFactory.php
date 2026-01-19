@@ -12,9 +12,6 @@ readonly class UserFactory
         private UserPasswordHasherInterface $passwordHasher
     ) {}
 
-    /**
-     * @throws \Exception
-     */
     public function create(
         string $email,
         ?int $age,
