@@ -16,3 +16,4 @@ class UserFullNameAction extends AbstractController
        return $fullNameDto;
     }
 }
+

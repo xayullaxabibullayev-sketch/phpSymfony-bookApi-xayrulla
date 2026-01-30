@@ -30,13 +30,13 @@ use Symfony\Component\Validator\Constraints as Assert;
         new Post(
             uriTemplate: '/users/my',
             controller: UserCreateAction::class,
-            deserialize: false,
+            write: false,
             name: 'createUser',
         ),
         new Post(
-            uriTemplate: '/users/full-name',
+            uriTemplate: 'users/full-name',
             input: FullNameDto::class,
-            name: 'fullName',
+            name: 'fullName'
         ),
         new Get(),
         new Delete()
