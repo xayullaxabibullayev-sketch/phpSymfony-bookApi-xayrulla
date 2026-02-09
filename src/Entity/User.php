@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Entity;
@@ -14,7 +15,9 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use App\Component\User\FullNameDto;
 use App\Controller\UserCreateAction;
+use App\Controller\UserFullNameAction;
 use App\Repository\UserRepository;
+use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -35,8 +38,13 @@ use Symfony\Component\Validator\Constraints as Assert;
         ),
         new Post(
             uriTemplate: 'users/full-name',
+            controller: UserFullNameAction::class,
             input: FullNameDto::class,
             name: 'fullName'
+        ),
+        new Post(
+            uriTemplate: 'users/auth',
+            name: 'auth'
         ),
         new Get(),
         new Delete()
@@ -88,7 +96,7 @@ class User implements PasswordAuthenticatedUserInterface, UserInterface
 
     #[ORM\Column]
     #[Groups(["user:read"])]
-    private ?\DateTimeImmutable $createdAt = null;
+    private ?DateTimeImmutable $createdAt = null;
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank(message: "Parol bo'sh bo'lmasligi kerak")]
@@ -134,6 +142,7 @@ class User implements PasswordAuthenticatedUserInterface, UserInterface
         return $this;
     }
 
+
     public function getPhone(): ?string
     {
         return $this->phone;
@@ -150,6 +159,7 @@ class User implements PasswordAuthenticatedUserInterface, UserInterface
         return $this->roles;
     }
 
+
     public function setRoles(array $roles): static
     {
         $this->roles = $roles;
@@ -157,12 +167,12 @@ class User implements PasswordAuthenticatedUserInterface, UserInterface
     }
 
 
-    public function getCreatedAt(): ?\DateTimeImmutable
+    public function getCreatedAt(): ?DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    public function setCreatedAt(\DateTimeImmutable $createdAt): static
+    public function setCreatedAt(DateTimeImmutable $createdAt): static
     {
         $this->createdAt = $createdAt;
         return $this;
@@ -181,11 +191,10 @@ class User implements PasswordAuthenticatedUserInterface, UserInterface
 
     public function getUserIdentifier(): string
     {
-        return (string) $this->email;
+        return (string)$this->email;
     }
 
     public function eraseCredentials(): void
     {
-
     }
 }

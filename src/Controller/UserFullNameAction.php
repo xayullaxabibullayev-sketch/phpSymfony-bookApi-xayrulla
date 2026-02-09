@@ -13,7 +13,6 @@ class UserFullNameAction extends AbstractController
     public function __invoke(#[MapRequestPayload] FullNameDto $fullNameDto)
     {
         // TODO: Implement __invoke() method.
-       return $fullNameDto;
+        return $fullNameDto;
     }
 }
-
