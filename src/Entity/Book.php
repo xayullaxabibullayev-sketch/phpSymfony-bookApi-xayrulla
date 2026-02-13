@@ -4,13 +4,54 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\Put;
+use App\Controller\GetBooksByCategoryAction;
+use App\Controller\GetBooksByHardExampleAction;
 use App\Repository\BookRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use ApiPlatform\OpenApi\Model\{Operation, Parameter, Schema};
 
 #[ORM\Entity(repositoryClass: BookRepository::class)]
-#[ApiResource]
+#[ApiResource(
+    types: ['https://schema.org/Book'],
+    operations: [
+        new GetCollection(
+            uriTemplate: '/books/by-category',
+            controller : GetBooksByCategoryAction::class,
+            openapi: new Operation(
+                summary: 'Kategoriyaga tegishli kitoblar',
+                parameters: [
+                    new Parameter(
+                        name: 'categoryId',
+                        in: 'query',
+                        description: 'Kategoriya ID si',
+                        required: true,
+                        schema: ['type' => 'integer']
+                    )
+                ]
+            ),
+            name: 'getBooks'
+        ),
+        new GetCollection(
+            uriTemplate: '/books/hard-example',
+            controller : GetBooksByHardExampleAction::class,
+            name: 'booksHardExample',
+
+        ),
+        new GetCollection(),
+        new Post(),
+        new Put(),
+        new Get(),
+        new Delete()
+    ]
+)]
 class Book
 {
     #[ORM\Id]
