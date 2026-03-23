@@ -1,12 +1,17 @@
 api_platform:
-    title: Book API
-    version: 1.0.0
-    defaults:
-        stateless: true
-        cache_headers:
-            vary: ['Content-Type', 'Authorization', 'Origin']
-    swagger:
-        api_keys:
-            JWT:
-                name: Authorization
-                type: header
+  title: Book API
+  version: 1.0.0
+  use_symfony_listeners: true
+  defaults:
+    stateless: true
+    cache_headers:
+      vary: ['Content-Type', 'Authorization', 'Origin']
+  formats:
+    jsonld: ['application/ld+json']
+    json: ['application/json']
+    html: ['text/html']
+  swagger:
+    api_keys:
+      JWT:
+        name: Authorization
+        type: header

@@ -23,7 +23,7 @@ class Category
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(['category:read', 'book:read'])]
+    #[Groups(['category:read', 'category:write', 'book:read'])]
     private ?string $name = null;
 
     /**

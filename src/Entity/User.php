@@ -14,10 +14,9 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use App\Component\User\FullNameDto;
+use App\Controller\AboutMeAction;
 use App\Controller\UserCreateAction;
-use App\Controller\UserFullNameAction;
 use App\Repository\UserRepository;
-use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -29,21 +28,28 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ApiResource(
     operations: [
-        new GetCollection(),
+        new GetCollection(
+            security: "is_granted('ROLE_ADMIN')",
+        ),
+        new Get(
+            uriTemplate: '/users/about-me',
+            controller: AboutMeAction::class,
+            security: "is_granted('IS_AUTHENTICATED_FULLY')",
+            read: false,
+        ),
         new Post(
             uriTemplate: '/users/my',
             controller: UserCreateAction::class,
-            write: false,
+            deserialize: false,
             name: 'createUser',
         ),
         new Post(
-            uriTemplate: 'users/full-name',
-            controller: UserFullNameAction::class,
+            uriTemplate: '/users/full-name',
             input: FullNameDto::class,
-            name: 'fullName'
+            name: 'fullName',
         ),
         new Post(
-            uriTemplate: 'users/auth',
+            uriTemplate: '/users/auth',
             name: 'auth'
         ),
         new Get(),
@@ -96,7 +102,7 @@ class User implements PasswordAuthenticatedUserInterface, UserInterface
 
     #[ORM\Column]
     #[Groups(["user:read"])]
-    private ?DateTimeImmutable $createdAt = null;
+    private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank(message: "Parol bo'sh bo'lmasligi kerak")]
@@ -136,12 +142,12 @@ class User implements PasswordAuthenticatedUserInterface, UserInterface
         return $this->gender;
     }
 
+
     public function setGender(string $gender): static
     {
         $this->gender = $gender;
         return $this;
     }
-
 
     public function getPhone(): ?string
     {
@@ -159,20 +165,18 @@ class User implements PasswordAuthenticatedUserInterface, UserInterface
         return $this->roles;
     }
 
-
     public function setRoles(array $roles): static
     {
         $this->roles = $roles;
         return $this;
     }
 
-
-    public function getCreatedAt(): ?DateTimeImmutable
+    public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    public function setCreatedAt(DateTimeImmutable $createdAt): static
+    public function setCreatedAt(\DateTimeImmutable $createdAt): static
     {
         $this->createdAt = $createdAt;
         return $this;
@@ -191,10 +195,11 @@ class User implements PasswordAuthenticatedUserInterface, UserInterface
 
     public function getUserIdentifier(): string
     {
-        return (string)$this->email;
+        return (string) $this->email;
     }
 
     public function eraseCredentials(): void
     {
+
     }
 }

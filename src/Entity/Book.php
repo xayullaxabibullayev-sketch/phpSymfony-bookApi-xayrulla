@@ -4,74 +4,79 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
-use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
+use ApiPlatform\OpenApi\Model\{Operation, Parameter};
 use App\Controller\GetBooksByCategoryAction;
 use App\Controller\GetBooksByHardExampleAction;
 use App\Repository\BookRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-use ApiPlatform\OpenApi\Model\{Operation, Parameter, Schema};
+use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\Entity(repositoryClass: BookRepository::class)]
 #[ApiResource(
     types: ['https://schema.org/Book'],
-    operations: [
+    operations: array(
         new GetCollection(
             uriTemplate: '/books/by-category',
-            controller : GetBooksByCategoryAction::class,
+            controller: GetBooksByCategoryAction::class,
             openapi: new Operation(
                 summary: 'Kategoriyaga tegishli kitoblar',
-                parameters: [
+                parameters: array(
                     new Parameter(
                         name: 'categoryId',
                         in: 'query',
                         description: 'Kategoriya ID si',
                         required: true,
-                        schema: ['type' => 'integer']
+                        schema: array('type' => 'integer')
                     )
-                ]
+                )
             ),
             name: 'getBooks'
         ),
         new GetCollection(
             uriTemplate: '/books/hard-example',
-            controller : GetBooksByHardExampleAction::class,
+            controller: GetBooksByHardExampleAction::class,
             name: 'booksHardExample',
-
         ),
         new GetCollection(),
         new Post(),
         new Put(),
         new Get(),
         new Delete()
-    ]
+    ),
+    normalizationContext: ['groups' => ['book:read']],
+    denormalizationContext: ['groups' => ['book:write']]
 )]
-class Book
+class   Book
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
+    #[Groups(['book:read', 'book:write'])]
     #[ORM\Column(length: 255)]
     private ?string $name = null;
 
+    #[Groups(['book:read', 'book:write'])]
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $description = null;
 
+    #[Groups(['book:read', 'book:write'])]
     #[ORM\Column(type: Types::TEXT)]
     private ?string $text = null;
 
+    #[Groups(['book:read', 'book:write'])]
     #[ORM\ManyToOne(inversedBy: 'books')]
-    #[ORM\JoinColumn(nullable: false)]
     private ?Category $category = null;
 
+    #[Groups(['book:read', 'book:write'])]
     #[ORM\OneToOne(cascade: ['persist', 'remove'])]
     private ?MediaObject $image = null;
 
